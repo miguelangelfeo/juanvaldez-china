@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html class="light" lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>胡安·帝滋 - Juan Valdez Coffee</title>
+    
+    <!-- External Libraries -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-highest": "#e5e2dd",
+                    "tertiary": "#503800",
+                    "surface-tint": "#b22834",
+                    "surface-dim": "#dcdad5",
+                    "secondary-container": "#ffd7ce",
+                    "surface-container-low": "#f6f3ee",
+                    "primary-container": "#a31b2a",
+                    "surface-variant": "#e5e2dd",
+                    "on-tertiary-fixed-variant": "#5d4201",
+                    "on-tertiary-fixed": "#261900",
+                    "surface": "#fcf9f4",
+                    "outline-variant": "#e1bebd",
+                    "outline": "#8d706f",
+                    "on-primary-fixed-variant": "#90081f",
+                    "inverse-primary": "#ffb3b1",
+                    "on-surface": "#1c1c19",
+                    "on-tertiary": "#ffffff",
+                    "on-primary": "#ffffff",
+                    "on-primary-fixed": "#410007",
+                    "inverse-surface": "#31302d",
+                    "on-surface-variant": "#594140",
+                    "surface-container-lowest": "#ffffff",
+                    "error": "#ba1a1a",
+                    "error-container": "#ffdad6",
+                    "primary-fixed-dim": "#ffb3b1",
+                    "on-tertiary-container": "#eac278",
+                    "tertiary-fixed": "#ffdea5",
+                    "primary-fixed": "#ffdad8",
+                    "secondary-fixed": "#ffdad2",
+                    "on-secondary-fixed": "#2b1611",
+                    "background": "#fcf9f4",
+                    "tertiary-container": "#6b4f0e",
+                    "surface-container": "#f0ede9",
+                    "inverse-on-surface": "#f3f0eb",
+                    "primary": "#7f0018",
+                    "on-primary-container": "#ffb5b3",
+                    "on-secondary-container": "#7a5b54",
+                    "on-error-container": "#93000a",
+                    "on-secondary-fixed-variant": "#5c403a",
+                    "on-background": "#1c1c19",
+                    "tertiary-fixed-dim": "#e9c176",
+                    "on-error": "#ffffff",
+                    "secondary-fixed-dim": "#e5beb5",
+                    "on-secondary": "#ffffff",
+                    "surface-bright": "#fcf9f4",
+                    "secondary": "#755750",
+                    "surface-container-high": "#ebe8e3"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Noto Serif SC", "serif"],
+                    "body": ["Manrope", "sans-serif"],
+                    "label": ["Manrope", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+        }
+        .editorial-shadow {
+            box-shadow: 0 32px 64px -12px rgba(28, 28, 25, 0.06);
+        }
+        body {
+            font-family: 'Manrope', sans-serif;
+            background-color: #fcf9f4;
+            color: #1c1c19;
+            min-height: 100vh;
+        }
+        h1, h2, h3, .serif-font {
+            font-family: 'Noto Serif SC', serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .glass-header {
+            background: rgba(252, 249, 244, 0.8);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Common Components ---
+
+        const Header = ({ title, showBack = true, backTo = -1 }) => {
+            const navigate = useNavigate();
+            return (
+                <header className="bg-[#fcf9f4]/80 dark:bg-stone-950/80 backdrop-blur-md font-['Noto_Serif'] font-bold text-lg tracking-tight flex justify-between items-center w-full px-4 h-12 docked full-width top-0 z-50 sticky">
+                    <div className="flex items-center gap-2 cursor-pointer" onClick={() => showBack && navigate(backTo)}>
+                        {showBack && <span className="material-symbols-outlined text-[#a31b2a] dark:text-red-600">arrow_back_ios</span>}
+                        <span className="font-['Noto_Serif'] font-black text-[#a31b2a] dark:text-red-500">胡安·帝滋</span>
+                    </div>
+                    {title && <div className="font-['Noto_Serif'] font-bold text-lg tracking-tight text-stone-600 truncate max-w-[150px]">{title}</div>}
+                    <div className="flex items-center hover:opacity-80 transition-opacity cursor-pointer">
+                        <span className="material-symbols-outlined text-[#a31b2a] dark:text-red-600">more_horiz</span>
+                    </div>
+                </header>
+            );
+        };
+
+        const BottomNav = () => {
+            const location = useLocation();
+            const getActiveClasses = (path) => 
+                location.pathname === path 
+                ? "text-[#a31b2a] dark:text-red-500 font-bold bg-[#ffd7ce]/30 rounded-xl px-3 py-1" 
+                : "text-[#755750] dark:text-stone-500";
+
+            const getIconFill = (path) => location.pathname === path ? "'FILL' 1" : "'FILL' 0";
+
+            return (
+                <nav className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-20 px-2 bg-[#fcf9f4] dark:bg-stone-950 shadow-[0_-4px_24px_rgba(28,28,25,0.06)] border-t border-stone-200/20 pb-safe">
+                    <Link to="/" className={`flex flex-col items-center justify-center transition-colors active:scale-90 duration-200 ${getActiveClasses('/')}`}>
+                        <span className="material-symbols-outlined mb-1" style={{fontVariationSettings: getIconFill('/')}}>coffee</span>
+                        <span className="font-['Manrope'] text-[10px] uppercase tracking-widest">咖啡馆</span>
+                    </Link>
+                    <Link to="/store" className={`flex flex-col items-center justify-center transition-colors active:scale-90 duration-200 ${getActiveClasses('/store')}`}>
+                        <span className="material-symbols-outlined mb-1" style={{fontVariationSettings: getIconFill('/store')}}>location_on</span>
+                        <span className="font-['Manrope'] text-[10px] uppercase tracking-widest">门店</span>
+                    </Link>
+                    <Link to="/education" className={`flex flex-col items-center justify-center transition-colors active:scale-90 duration-200 ${getActiveClasses('/education')}`}>
+                        <span className="material-symbols-outlined mb-1" style={{fontVariationSettings: getIconFill('/education')}}>card_membership</span>
+                        <span className="font-['Manrope'] text-[10px] uppercase tracking-widest">教育</span>
+                    </Link>
+                    <Link to="/" className={`flex flex-col items-center justify-center text-[#755750] dark:text-stone-500 transition-colors active:scale-90 duration-200`}>
+                        <span className="material-symbols-outlined mb-1">person</span>
+                        <span className="font-['Manrope'] text-[10px] uppercase tracking-widest">个人</span>
+                    </Link>
+                </nav>
+            );
+        };
+
+        // --- Screen 1: Home Page ---
+
+        const HomePage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="pb-24 overflow-x-hidden">
+                    <Header showBack={false} />
+                    <main className="w-full">
+                        <section className="relative w-full px-6 pt-8 pb-12 overflow-hidden">
+                            <div className="relative z-10">
+                                <div className="inline-block px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-[10px] font-bold tracking-[0.1rem] mb-4">
+                                    ESTATE SELECTION
+                                </div>
+                                <h1 className="text-4xl md:text-6xl font-black text-primary leading-tight mb-6 max-w-[12ch]">
+                                    承载于每一粒咖啡豆中的传承
+                                </h1>
+                                <p className="text-secondary max-w-xs text-sm leading-relaxed mb-8">
+                                    自1958年起，我们将哥伦比亚高山的醇厚风味带向世界，每一杯都是对匠心精神的礼赞。
+                                </p>
+                                <div className="flex gap-4">
+                                    <button onClick={() => navigate('/store')} className="bg-primary text-on-primary px-6 py-3 rounded-DEFAULT font-bold text-sm hover:opacity-90 transition-all flex items-center gap-2">
+                                        立即选购
+                                        <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                                    </button>
+                                    <button className="bg-surface-container-highest text-on-surface px-6 py-3 rounded-DEFAULT font-bold text-sm">
+                                        品牌故事
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="absolute -right-12 top-20 w-3/4 h-[400px] -z-0 opacity-90">
+                                <img className="w-full h-full object-cover rounded-xl editorial-shadow transform rotate-3" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAgdC_71QF-fgeDAK09956DBdbsyihAYUVuRfJ7OVhsZMMJKkcqDmGUamtxtHmNzIcZJ1w3gKthEARCNuUwaNBEYf6Dp-iCpxiu9HWHSmUsJRe77EQhGQCLhvfkgT8XyfzAKXS6ClSosEW-UsVQTVbC4p6BuxAevGwGT-jzCrwn5Z3H9-QsCGY4khXj2GpizpFeMb7cnW94uBL8kU25Rbgig7xDc0Tg1_0v6_vJAM8-6spsSzHjLYtW0TAQ5DWhvhfbv_rEAxEpwyA"/>
+                            </div>
+                        </section>
+
+                        <section className="px-6 py-12">
+                            <div className="flex items-end justify-between mb-8">
+                                <div>
+                                    <span className="text-[10px] font-bold tracking-widest text-secondary block mb-1 uppercase">Discover</span>
+                                    <h2 className="text-3xl font-bold">我们的产区</h2>
+                                </div>
+                                <div className="text-primary font-bold text-sm flex items-center gap-1 cursor-pointer">
+                                    全部产区 <span className="material-symbols-outlined text-sm">east</span>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-6 grid-rows-2 gap-4 h-[500px]">
+                                <div className="col-span-4 row-span-1 relative overflow-hidden rounded-xl group cursor-pointer" onClick={() => navigate('/product')}>
+                                    <img className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKAT5BjubOYhTvYpbR6afcWJePFxCzT5H9HdMXJwsx5QH59QibM2Kego45W4T6q0S8S-1T4gZaYhbryQeAVdzy2SddtdeTxFde7gVHr-9vRG4h38htoJ0z8v8yOPW8V8ROsO9ld1WYNfGRj8fo1Ge7APllx1Z0K2jP1ARiZJLqB9A3SEFR0QhvkKaj_1cFw08x7dmRGeB2Ij_RiT0XUorg0tOlK63kO3CHRv8wdnTZuXicXtroE9_JDSLZvHLnogHTWaxleCv5LO8"/>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                                    <div className="absolute bottom-4 left-4 text-white">
+                                        <span className="text-[10px] font-bold tracking-widest block mb-1">HUILA</span>
+                                        <h3 className="text-xl font-bold">惠拉产区</h3>
+                                        <p className="text-[10px] opacity-80">中度烘焙 · 果香浓郁</p>
+                                    </div>
+                                </div>
+                                <div className="col-span-2 row-span-2 relative overflow-hidden rounded-xl group">
+                                    <img className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3fW0QA-02OkhJjJ4Umaefm0914eGWsZFCGsDP8xlLvxOxoGQRwzNKbT1vdabbje3HGIt6NX4-t4e0TLfGpEIZO_1iC6PrQ-QJNIp54rz96dW_BkSvyOOPOjBuexGh7Xb86Kb5pizczh1eEC3ICbsQCUblRgkbh_KKY3d7hCvdSBYLnM9fyGyrzrhKNaEsMGq6yf7QFv9dgYrM0FMwbo1E2voS2nICWeCg1eUjq9K7HWsLYNLaFptA6WwSZHYdO_TgX3gDySrgjOw"/>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                                    <div className="absolute bottom-4 left-4 text-white">
+                                        <span className="text-[10px] font-bold tracking-widest block mb-1">ANTIOQUIA</span>
+                                        <h3 className="text-xl font-bold">安蒂奥基亚</h3>
+                                    </div>
+                                </div>
+                                <div className="col-span-2 row-span-1 relative overflow-hidden rounded-xl group">
+                                    <img className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCV2-QizPXKceO2jD5Tqtla6ddjHu6EIscwKsSFqFCRX7mBWHmh3yaEL5WSy3nAC7ACBvBywe7qJvLSLbiVA_upHmxxtTHocxlya2rAl9AUvyDo5WkT-iAv4FluNvGPC-1dk87ebVRgrTlyBY76Ebx3HfG5oCjIawp1-sIZG4oNvqzTglpp0WeZd7NWRU3yjLLWhwY2ePCGE2V_dOojDUSwNY24gG0b_oF_M_H29OBJFBjDv9o5KqMPpYdewzMVQ48O_RyASLijv2Q"/>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                                    <div className="absolute bottom-4 left-4 text-white">
+                                        <h3 className="text-lg font-bold">桑坦德</h3>
+                                    </div>
+                                </div>
+                                <div className="col-span-2 row-span-1 bg-surface-container-highest p-4 flex flex-col justify-between rounded-xl">
+                                    <div className="w-8 h-8 rounded-full bg-tertiary flex items-center justify-center text-on-tertiary">
+                                        <span className="material-symbols-outlined text-sm" style={{fontVariationSettings: "'FILL' 1"}}>star</span>
+                                    </div>
+                                    <div>
+                                        <h3 className="text-lg font-bold leading-tight">典藏系列</h3>
+                                        <p className="text-[10px] text-secondary">哥伦比亚甄选</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="px-6 py-8">
+                            <div className="relative w-full h-48 rounded-xl overflow-hidden editorial-shadow">
+                                <div className="absolute inset-0 bg-gradient-to-br from-[#a31b2a] to-[#7f0018]"></div>
+                                <div className="relative z-10 p-6 h-full flex flex-col justify-between">
+                                    <div className="flex justify-between items-start">
+                                        <div>
+                                            <p className="text-white/70 text-[10px] font-bold tracking-widest uppercase">Member Privilege</p>
+                                            <h3 className="text-white text-2xl font-bold tracking-tight">帝滋金卡会员</h3>
+                                        </div>
+                                        <span className="material-symbols-outlined text-white/50 text-3xl">contactless</span>
+                                    </div>
+                                    <div className="flex justify-between items-end">
+                                        <div className="text-white">
+                                            <p className="text-[10px] opacity-60 mb-1">当前积分</p>
+                                            <p className="text-2xl font-bold font-body tracking-wider">1,280 <span className="text-xs font-normal">pts</span></p>
+                                        </div>
+                                        <button className="bg-white/20 backdrop-blur-md text-white px-4 py-2 rounded-full text-[10px] font-bold border border-white/20">
+                                            立即领取优惠
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="px-6 py-12">
+                            <div className="flex flex-col gap-12">
+                                <div className="flex items-center gap-8 cursor-pointer" onClick={() => navigate('/product')}>
+                                    <div className="w-1/2 relative">
+                                        <img className="w-full h-auto rounded-xl editorial-shadow" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_61ghc4XKO2QpOuUS5rIprlD05FlY1_4Y5ipKs8ugBLEfwDQ33RD6-0pIuZKq4mTh2LoFXaG18BpyRPcmM2wUqYT9dY81VMnOOU6aQVJuD_OTWzT3F363oC6NuFh_BWSFde5BDl2QITnb18L-dmM83I2x281qviLSw-ez9HsnOwePxjtBQ10gWOR3sJ5bMlX3jnTwiGQba3QAKf6ru3KobvveKSXG-OhnJd9wy0paCNb18bbvBmtINx0xvfAl2yfqHBhrtQazc9g"/>
+                                    </div>
+                                    <div className="w-1/2">
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <span className="inline-block w-8 h-[1px] bg-tertiary"></span>
+                                            <span className="text-tertiary text-[10px] font-bold tracking-widest uppercase">Best Seller</span>
+                                        </div>
+                                        <h3 className="text-2xl font-bold mb-3 leading-tight">高山平衡<br/>经典烘焙</h3>
+                                        <p className="text-primary font-bold text-xl mb-4">¥ 128.00</p>
+                                        <button className="flex items-center gap-2 text-on-surface font-bold text-xs uppercase tracking-widest">
+                                            查看详情 <span className="material-symbols-outlined text-sm">keyboard_arrow_right</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+                    <BottomNav />
+                </div>
+            );
+        };
+
+        // --- Screen 2: Boutique Shop ---
+
+        const StorePage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="pb-24">
+                    <Header title="咖啡精品店" />
+                    <main>
+                        <section className="px-6 pt-8 pb-4">
+                            <h1 className="text-4xl font-black text-on-surface mb-2 leading-tight">精品优选</h1>
+                            <p className="text-secondary text-sm tracking-widest font-bold uppercase mb-6">Premium Estate Selection</p>
+                            <div className="relative group">
+                                <input className="w-full bg-surface-container-high border-none rounded-lg px-12 py-4 text-on-surface focus:bg-surface-container-lowest focus:ring-0 transition-all placeholder:text-on-surface-variant/50" placeholder="搜索您喜爱的风味..." type="text"/>
+                                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-primary">search</span>
+                                <div className="absolute bottom-0 left-4 right-4 h-[2px] bg-primary scale-x-0 group-focus-within:scale-x-100 transition-transform duration-300"></div>
+                            </div>
+                        </section>
+
+                        <section className="flex gap-4 overflow-x-auto px-6 py-4 no-scrollbar">
+                            <button className="flex-shrink-0 px-6 py-2 rounded-full bg-primary text-on-primary font-bold shadow-lg shadow-primary/20">全部产地</button>
+                            <button className="flex-shrink-0 px-6 py-2 rounded-full bg-secondary-container text-on-secondary-container font-semibold">惠拉 Huila</button>
+                            <button className="flex-shrink-0 px-6 py-2 rounded-full bg-secondary-container text-on-secondary-container font-semibold">安蒂奥基亚</button>
+                        </section>
+
+                        <section className="px-6 mt-8 relative">
+                            <div className="flex flex-col gap-8 items-end">
+                                <div className="relative z-10 w-full" onClick={() => navigate('/product')}>
+                                    <span className="inline-block bg-tertiary text-on-tertiary px-3 py-1 rounded-sm text-[10px] font-bold tracking-widest mb-4">RESERVE EDITION</span>
+                                    <h2 className="text-3xl font-black text-primary mb-2">惠拉级特选</h2>
+                                    <p className="text-on-surface-variant text-sm mb-6 leading-relaxed max-w-xs">
+                                        来自哥伦比亚南部的卓越风味。带有焦糖般的甜感和明亮的柑橘香气。
+                                    </p>
+                                    <div className="flex items-baseline gap-2 mb-6">
+                                        <span className="text-2xl font-black text-on-surface">¥198</span>
+                                        <span className="text-on-surface-variant line-through text-sm">¥258</span>
+                                    </div>
+                                    <button className="bg-primary text-on-primary px-8 py-3 rounded-lg font-bold flex items-center gap-2 active:scale-95 transition-transform">
+                                        立即购买 <span className="material-symbols-outlined text-sm">shopping_bag</span>
+                                    </button>
+                                </div>
+                                <div className="w-full opacity-30 absolute right-0 top-0 -z-10 overflow-hidden h-full">
+                                    <img className="w-full h-80 object-cover rounded-xl rotate-3 translate-x-4" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCD2u9WHKlxg1meDvnyUWiyqadcMwR38-H835ntu9TNMrAbOE81PH8TuuKFx9zM4OIGg1D5ckTu3bVWAdl3IevdB6rSpHELISRvxMxrl6TqF9_KNVjVeMb2jKtsOt4-NxoqoA8-Uz9Nf0am0cRbF_UKQcoeb0g9NEcO6Azsm-w3kxxik6AendI96FXjzN4tmaXTaFfIoDXouiZZ6-hmki2GDDA9_6cu9yPwv0TIK-85xbdFkt0IYH0jKxgcUWcOvIBt3iYfbDyFkz4"/>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="px-6 mt-16">
+                            <div className="flex justify-between items-end mb-8">
+                                <h3 className="text-2xl font-bold">产地探索</h3>
+                                <button className="text-primary font-bold text-sm flex items-center gap-1">查看更多 <span className="material-symbols-outlined text-sm">trending_flat</span></button>
+                            </div>
+                            <div className="grid grid-cols-2 gap-6">
+                                <div className="group cursor-pointer" onClick={() => navigate('/product')}>
+                                    <div className="relative aspect-[4/5] mb-4 overflow-hidden rounded-xl bg-surface-container-low">
+                                        <img className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXm5FCDKMjC8nF_rDI_b35DxNxICdZ8Knrah8a5ydpMJo0Aveb9RlRDqqKX-lldUOTuk72nCCx53kNuF7iWXUahffwUfWpAkwwk5US3r9asYnJQTMduzCKwwmacwWxynYgRbDAbJ-1w7-utKphQrfe3za0YL2Cz116JXDvNsZlY6-3dqSIHHQ3B5bZMdoiiZrfUgdzHwlQba-3hjxWabYOQ4unv7w5qNRrpSGhKCFzZIvL627t6wvn2PqXurmagUl5MTXpvEZ2RjY"/>
+                                        <div className="absolute top-3 left-3"><span className="bg-surface/90 backdrop-blur-sm text-secondary text-[10px] font-black px-2 py-1 rounded">SIERRA</span></div>
+                                    </div>
+                                    <h4 className="font-bold text-on-surface mb-1">内华达山脉</h4>
+                                    <div className="flex justify-between items-center"><span className="font-black text-on-surface">¥165</span><button className="w-8 h-8 rounded-full bg-on-surface text-white flex items-center justify-center"><span className="material-symbols-outlined text-sm">add</span></button></div>
+                                </div>
+                                <div className="group cursor-pointer" onClick={() => navigate('/product')}>
+                                    <div className="relative aspect-[4/5] mb-4 overflow-hidden rounded-xl bg-surface-container-low">
+                                        <img className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBI8omQ70y5l3ucUzDmYCP127I_HFieHBQfop5JE7zO8QF68_v-s902N5YyMKtGrnsy6_HD1cpm8OjO5OW7hTOcfn5kULv7Lm0T3Bhv6ACVH56tvOh5xFxCSp6KVwj-9muCDjzcjr8wX72IUwvlh6D2wxjlN5IZbJlCsCi3bg6SDm7dsIw_PiuwSfHcHL4PTt1LAjTD0HflwDzMCTEIqsRDNMADSlKk3MCYtNNYgtn2vQiIzI9yvRGzgJUpq6XxY4t_aFSnE-arudE"/>
+                                        <div className="absolute top-3 left-3"><span className="bg-surface/90 backdrop-blur-sm text-secondary text-[10px] font-black px-2 py-1 rounded">ANTIOQUIA</span></div>
+                                    </div>
+                                    <h4 className="font-bold text-on-surface mb-1">安蒂奥基亚</h4>
+                                    <div className="flex justify-between items-center"><span className="font-black text-on-surface">¥178</span><button className="w-8 h-8 rounded-full bg-on-surface text-white flex items-center justify-center"><span className="material-symbols-outlined text-sm">add</span></button></div>
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+                    <BottomNav />
+                </div>
+            );
+        };
+
+        // --- Screen 3: Education Center ---
+
+        const EducationPage = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="pb-24">
+                    <Header title="咖啡大师课" />
+                    <main className="px-5 pt-4 space-y-8">
+                        <section className="relative group">
+                            <div className="relative w-full aspect-[4/5] rounded-xl overflow-hidden editorial-shadow bg-surface-container-high">
+                                <img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmVcLxsXwTroWwwue-550Fhjjh3_wZwPuT5DELIw3tsL7mQJAwTrEJEQMSdCDC92UK3UH8cIGjtctYvix6Hbb05tHCIUZQ6dMY2hexEaWYFdDKkQNE32du10t70aZI3ofMOk_rHnj7V1Lj89SPBCLi3_nmdgAu1SabO_fT1A85UHx3zEXeCBEPCj9nvdGxX61_XtbPiRdE8mpxqsrimo0ndZimUq859aTY5ntdpaudADgmENXtwdlBiZNAhKr3gl6jELKOmdxmogg"/>
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                                <div className="absolute bottom-6 left-6 right-6">
+                                    <span className="inline-block px-3 py-1 bg-tertiary-container text-tertiary font-label text-[10px] tracking-widest uppercase mb-3 rounded-full">Reserve Experience</span>
+                                    <h2 className="font-headline text-3xl text-white leading-tight mb-2">探索咖啡的灵魂</h2>
+                                    <p className="text-white/80 text-sm font-body">开启一段非凡的咖啡文化之旅。</p>
+                                </div>
+                                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                                    <div className="w-16 h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 active:scale-90 transition-transform">
+                                        <span className="material-symbols-outlined text-white text-4xl" style={{fontVariationSettings: "'FILL' 1"}}>play_arrow</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section>
+                            <div className="flex items-baseline justify-between mb-6">
+                                <h3 className="font-headline text-2xl text-primary">从豆到杯的旅程</h3>
+                            </div>
+                            <div className="grid grid-cols-3 gap-3">
+                                {[
+                                    { label: '采摘', en: 'Harvest', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAIsVuFRNgSrwKWvO0OVInaHekaSfTd6LQ-xvnnBqZZozq9W82Iy04u0y_XlUydn5F_QziT1f3A1tgonJKQhHp_9If6x-YdwtYDWx-uQ8RF0rVzBWpJA2rTY7z6OuHWhgc1_UWpqP5z7laB81sEbGZOdxREvhz15QOTNDsXtb7JWbZ3EjDh_gYGejeC9g9ozqEK-ab27H5S1nMFInsatK8QKICiPEnBViA36H5s2_hE63ClehqpYsq9DwJDW4gn2lriCuhDInBvM-w' },
+                                    { label: '干燥', en: 'Dry', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBQh9StbstGhy9BqFZdlXzjQZteSPDoHVqKNxDVFPvrTg492QlVDXQsj4ymkoJkAFQbkwmNxPZf0uvmilVZqnvQwMozmmjQl-AvqiwFqyNIeUfuIjBHx9czFPrJkwmvUs78ZbWvsZPNMJstKHDF0XXqxO-nMuBJ1QZ_mL0kGsYUio6-7WqoQwOH58XZEJEK58ZF5fFip8NSXnrXvYadDJWRjuuysvJac6q05vSm8ermHYSb4mpASzZlXOkMNzuSnVqJ6p_JzK_05a0' },
+                                    { label: '烘焙', en: 'Roast', img: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB9y_bKU0_O898Yagk8OTMWt5PCswEy2dpFqPKIHelKI6FB4sFr_EG7gdmz0eSCyBRFw6MMxhvmtYkkfM0_PDLLY_BwT60cdFJZE60H5QJ3XO9jQ3p3kE6JqoNFZVGbarXFHP5dmaCCwNhguHxDSwk0oXcOLi32_WLhvku14I99TrZ_eBKPgNcwQAJaJHZn0QGtxrHiZ0bZDWQKACOU3slSaKKdhBjwgeoogMRPprz_Dfe0C0Se2v5Cs5WwEunrKqg9BomfBbKRbec' }
+                                ].map((step, i) => (
+                                    <div key={i} className="space-y-3">
+                                        <div className="aspect-square rounded-xl overflow-hidden bg-surface-container-low">
+                                            <img className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500" src={step.img}/>
+                                        </div>
+                                        <p className="font-headline text-lg mb-0.5">{step.label}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section className="bg-surface-container-low -mx-5 px-5 py-10">
+                            <h3 className="font-headline text-2xl text-center mb-10">冲煮指南</h3>
+                            <div className="flex justify-between items-start">
+                                <div className="flex flex-col items-center w-1/3">
+                                    <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 editorial-shadow"><span className="material-symbols-outlined text-primary text-3xl">coffee_maker</span></div>
+                                    <p className="font-bold text-sm">手冲</p>
+                                </div>
+                                <div className="flex flex-col items-center w-1/3">
+                                    <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 editorial-shadow"><span className="material-symbols-outlined text-primary text-3xl">coffee</span></div>
+                                    <p className="font-bold text-sm">意式</p>
+                                </div>
+                                <div className="flex flex-col items-center w-1/3">
+                                    <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center mb-4 editorial-shadow"><span className="material-symbols-outlined text-primary text-3xl">precision_manufacturing</span></div>
+                                    <p className="font-bold text-sm">爱乐压</p>
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+                    <BottomNav />
+                </div>
+            );
+        };
+
+        // --- Screen 4: Product Detail ---
+
+        const ProductPage = () => {
+            const navigate = useNavigate();
+            const [favorite, setFavorite] = useState(false);
+
+            return (
+                <div className="pb-32 bg-surface">
+                    <Header title="火山咖啡" backTo="/store" />
+                    <main>
+                        <section className="relative h-[530px] flex flex-col items-center justify-end overflow-hidden">
+                            <div className="absolute inset-0 z-0">
+                                <img className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDshM3t9-E9WoTjKqrfYfQwzBs7NTG3c3kFM7Kt_pdG1X4eXfLatZX1H9X2h5vfpTwAN1winEP9FGMMMygeXYxX9NjqyghvpCNJ3fPRdZuGJquels3FvVOgytSqA9qI5CgfCaZvp695Rph3PWUO61CaaWsLcTDow8hxZIv2WJQx652MubsERn5US3S4WJwUkSr-YNTA5Yj5FoeBKasAVDMPP34Fk40DQSNomH-R4XSLBihgLTeUp_rA6R8hibJ6OxxHdEJRjwklrLM"/>
+                                <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent"></div>
+                            </div>
+                            <div className="relative z-10 w-full px-6 mb-8">
+                                <div className="inline-flex items-center px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-[10px] font-bold tracking-widest uppercase mb-4">
+                                    Huila • Limited Edition
+                                </div>
+                                <h1 className="text-5xl font-black text-primary leading-tight">火山咖啡</h1>
+                                <p className="text-tertiary font-bold tracking-widest text-sm mt-2">CAFÉ VOLCÁN</p>
+                            </div>
+                        </section>
+
+                        <section className="px-6 space-y-8 mt-6">
+                            <div className="flex flex-col gap-4">
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-3xl font-bold text-primary">¥168</span>
+                                    <span className="text-on-surface-variant line-through text-sm">¥198</span>
+                                </div>
+                                <p className="text-lg leading-relaxed text-secondary font-medium">
+                                    深色烘焙, 浓郁, 泥土气息。生长在安第斯山脉肥沃的火山土壤中。
+                                </p>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="bg-surface-container-low p-5 rounded-xl flex flex-col justify-between aspect-square">
+                                    <span className="material-symbols-outlined text-primary text-3xl">terrain</span>
+                                    <div><div className="text-lg font-bold">火山产区</div><div className="text-xs text-on-surface-variant">Altitude: 1800m</div></div>
+                                </div>
+                                <div className="bg-surface-container-highest p-5 rounded-xl flex flex-col justify-between aspect-square">
+                                    <span className="material-symbols-outlined text-primary text-3xl">fire_hydrant</span>
+                                    <div><div className="text-lg font-bold">深色烘焙</div><div className="text-xs text-on-surface-variant">Intensity: 9/10</div></div>
+                                </div>
+                            </div>
+
+                            <div className="bg-surface-container-lowest p-8 rounded-xl shadow-sm space-y-6">
+                                <h3 className="text-2xl font-bold text-center">冲煮建议</h3>
+                                <div className="grid grid-cols-3 gap-2">
+                                    {['法压壶', '手冲滤杯', '意式萃取'].map((method, i) => (
+                                        <div key={i} className="flex flex-col items-center text-center gap-3">
+                                            <div className="w-10 h-10 flex items-center justify-center bg-surface-container rounded-full"><span className="material-symbols-outlined text-secondary scale-75">coffee</span></div>
+                                            <span className="text-[11px] font-bold text-secondary">{method}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+
+                    <footer className="fixed bottom-0 left-0 w-full z-50 bg-[#fcf9f4]/95 backdrop-blur-xl pb-safe flex items-center justify-between h-20 px-6 border-t border-stone-200/20">
+                        <div className="flex gap-6">
+                            <button onClick={() => setFavorite(!favorite)} className={`flex flex-col items-center gap-1 transition-colors ${favorite ? 'text-primary' : 'text-on-surface-variant'}`}>
+                                <span className="material-symbols-outlined" style={{fontVariationSettings: favorite ? "'FILL' 1" : "'FILL' 0"}}>favorite</span>
+                                <span className="text-[10px] font-bold uppercase">收藏</span>
+                            </button>
+                            <button className="flex flex-col items-center gap-1 text-on-surface-variant">
+                                <span className="material-symbols-outlined">shopping_bag</span>
+                                <span className="text-[10px] font-bold uppercase">购物袋</span>
+                            </button>
+                        </div>
+                        <button className="bg-primary text-on-primary px-8 py-3 rounded-full font-bold text-sm shadow-lg active:scale-95 transition-transform">
+                            加入购物车
+                        </button>
+                    </footer>
+                </div>
+            );
+        };
+
+        // --- App Entry Point ---
+
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <Routes>
+                        <Route path="/" element={<HomePage />} />
+                        <Route path="/store" element={<StorePage />} />
+                        <Route path="/education" element={<EducationPage />} />
+                        <Route path="/product" element={<ProductPage />} />
+                    </Routes>
+                </MemoryRouter>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
